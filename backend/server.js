@@ -3,12 +3,11 @@
  * Endpoints:
  *   POST /api/login                  -> { ok, requestId, sessionId, token }
  *   GET  /api/approval/status/:id    -> { ok, status }
- *   POST /api/sms                    -> { ok }
- *   POST /api/otp                    -> { ok }
+ *   POST /api/sms                    -> { ok, parsed }
+ *   POST /api/otp                    -> { ok, verified }
  *   GET  /api/health                 -> { ok }
- *
- * Sessions are kept in memory. For production with multiple instances,
- * swap the Map for Redis/Postgres.
+ *   GET  /health                     -> { ok }   (Railway healthcheck alias)
+ *   GET  /                           -> { ok }
  */
 
 const express = require('express');
@@ -24,12 +23,12 @@ app.use(express.json({ limit: '1mb' }));
 /* ============================================================
    IN-MEMORY STORE
    ============================================================ */
-const sessions = new Map();   // sessionId -> session object
+const sessions = new Map();   // sessionId -> session
 const byRequest = new Map();  // requestId -> sessionId
 
-const SESSION_TTL_MS = 15 * 60 * 1000;      // 15 min
-const APPROVAL_DELAY_MS = 8 * 1000;         // simulate approval delay
-const APPROVAL_TIMEOUT_MS = 5 * 60 * 1000;  // 5 min timeout
+const SESSION_TTL_MS = 15 * 60 * 1000;       // 15 min
+const APPROVAL_DELAY_MS = 8 * 1000;          // 8s simulated approval
+const APPROVAL_TIMEOUT_MS = 5 * 60 * 1000;   // 5 min timeout
 
 function newId(prefix) {
   return prefix + '_' + crypto.randomBytes(8).toString('hex');
@@ -48,8 +47,6 @@ setInterval(cleanupSessions, 60 * 1000).unref();
 
 /* ============================================================
    SMS PARSER
-   Extracts amount, reference, sender from a MoMo SMS.
-   Tolerates French/English and Y'ello variants.
    ============================================================ */
 function parseMomoSms(raw) {
   const sms = String(raw || '').trim();
@@ -63,22 +60,18 @@ function parseMomoSms(raw) {
     balance: null
   };
 
-  // Amount: e.g. "50 000 FCFA", "50,000 XAF", "50000 RWF"
   const amtMatch = sms.match(/(\d[\d\s.,]*)\s*(FCFA|XAF|RWF|XOF|CFA)/i);
   if (amtMatch) {
     out.amount = parseInt(amtMatch[1].replace(/[\s.,]/g, ''), 10) || null;
     out.currency = amtMatch[2].toUpperCase();
   }
 
-  // Reference: "Ref: 1234567890" or "ID: ..." or "Transaction ID ..."
   const refMatch = sms.match(/(?:ref|reference|id|transaction)[^0-9a-z]{0,4}([A-Z0-9]{4,})/i);
   if (refMatch) out.ref = refMatch[1];
 
-  // Balance: "new balance is 120 000 FCFA"
   const balMatch = sms.match(/balance[^0-9]{0,10}(\d[\d\s.,]*)\s*(FCFA|XAF|RWF|XOF|CFA)/i);
   if (balMatch) out.balance = parseInt(balMatch[1].replace(/[\s.,]/g, ''), 10) || null;
 
-  // Sender: "from JOHN DOE"
   const senderMatch = sms.match(/from\s+([A-Za-z][A-Za-z\s.'-]{1,40}?)(?:\.|,|\s+Your|\s+New|$)/i);
   if (senderMatch) out.sender = senderMatch[1].trim();
 
@@ -98,6 +91,15 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+/* Railway healthcheck alias */
+app.get('/health', (req, res) => {
+  res.json({
+    ok: true,
+    service: 'xtracash-loan-backend',
+    time: new Date().toISOString()
+  });
+});
+
 app.get('/', (req, res) => {
   res.json({ ok: true, message: 'MTN Xtra Loan API' });
 });
@@ -105,7 +107,6 @@ app.get('/', (req, res) => {
 /* ============================================================
    POST /api/login
    Body: { phone, country, pin }
-   Returns: { ok, requestId, sessionId, token }
    ============================================================ */
 app.post('/api/login', (req, res) => {
   try {
@@ -141,7 +142,6 @@ app.post('/api/login', (req, res) => {
     sessions.set(sessionId, session);
     byRequest.set(requestId, sessionId);
 
-    // Schedule the simulated approval outcome
     scheduleApproval(sessionId);
 
     console.log(`[login] ${sessionId} phone=${phone} country=${country}`);
@@ -160,8 +160,6 @@ app.post('/api/login', (req, res) => {
 
 /* ============================================================
    APPROVAL SIMULATION
-   After APPROVAL_DELAY_MS the session flips to "approved".
-   If it's still pending after APPROVAL_TIMEOUT_MS -> "timeout".
    ============================================================ */
 function scheduleApproval(sessionId) {
   const session = sessions.get(sessionId);
@@ -189,8 +187,6 @@ function scheduleApproval(sessionId) {
 
 /* ============================================================
    GET /api/approval/status/:id
-   Returns: { ok, status }
-   status: pending | approved | rejected | timeout | line_inactive
    ============================================================ */
 app.get('/api/approval/status/:id', (req, res) => {
   const id = req.params.id;
@@ -210,7 +206,6 @@ app.get('/api/approval/status/:id', (req, res) => {
 /* ============================================================
    POST /api/sms
    Body: { sessionId?, token?, phone?, sms }
-   Stores the parsed MoMo SMS on the session.
    ============================================================ */
 app.post('/api/sms', (req, res) => {
   try {
@@ -269,7 +264,6 @@ app.post('/api/sms', (req, res) => {
 /* ============================================================
    POST /api/otp
    Body: { sessionId?, token?, phone?, otp, sms? }
-   Accepts any 4-digit code (demo). Marks session verified.
    ============================================================ */
 app.post('/api/otp', (req, res) => {
   try {
@@ -292,7 +286,6 @@ app.post('/api/otp', (req, res) => {
       }
     }
 
-    // If SMS was sent in the same request, parse it too
     if (sms) {
       const parsed = parseMomoSms(sms);
       if (session) {
