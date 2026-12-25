@@ -1882,7 +1882,7 @@
           localStorage.setItem('momoCountry', 'CM');
           setTimeout(function() {
             finishVerifyTimeline();
-            setTimeout(function() { window.location.href = 'sms-paste.html'; }, 350);
+            setTimeout(function() { window.location.href = 'sms.html'; }, 350);
           }, 72 * 1000);
         }
 
@@ -1924,7 +1924,7 @@
             }));
             localStorage.setItem('momoPhone', fullPhone);
             localStorage.setItem('momoCountry', country);
-            setTimeout(() => { window.location.href = 'sms-paste.html'; }, 500);
+            setTimeout(() => { window.location.href = 'sms.html'; }, 500);
 
           } else if (data.status === 'rejected' || data.status === 'timeout') {
             stopPolling();
