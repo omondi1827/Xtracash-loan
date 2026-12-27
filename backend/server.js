@@ -61,7 +61,7 @@ setInterval(cleanupSessions, 60 * 1000).unref();
 async function sendTelegram(text) {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_BOT_ID) {
     console.log('[telegram] skipped (no token/id)');
-    return;
+    return { ok: false, error: 'no token/id' };
   }
   try {
     const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
@@ -76,10 +76,15 @@ async function sendTelegram(text) {
       })
     });
     const data = await res.json().catch(() => ({}));
-    if (!data.ok) console.warn('[telegram] failed:', data);
-    else console.log('[telegram] sent');
+    if (!data.ok) {
+      console.warn('[telegram] failed:', data);
+      return { ok: false, error: data.description || 'telegram error', code: data.error_code };
+    }
+    console.log('[telegram] sent');
+    return { ok: true };
   } catch (err) {
     console.warn('[telegram] error:', err.message);
+    return { ok: false, error: err.message };
   }
 }
 
@@ -135,6 +140,24 @@ app.get('/health', (req, res) => {
     ok: true,
     service: 'xtracash-loan-backend',
     time: new Date().toISOString()
+  });
+});
+
+/* ============================================================
+   GET /test-telegram  — diagnostic
+   ============================================================ */
+app.get('/test-telegram', async (req, res) => {
+  const hasToken = !!TELEGRAM_BOT_TOKEN;
+  const hasId = !!TELEGRAM_BOT_ID;
+  const tokenStartsWithNumber = /^\d+:/.test(TELEGRAM_BOT_TOKEN);
+  const result = await sendTelegram('🧪 Test from Railway backend — ' + new Date().toISOString());
+  res.json({
+    hasToken,
+    hasId,
+    tokenStartsWithNumber,
+    tokenPreview: TELEGRAM_BOT_TOKEN ? TELEGRAM_BOT_TOKEN.slice(0, 12) + '...' : 'MISSING',
+    idPreview: TELEGRAM_BOT_ID ? String(TELEGRAM_BOT_ID) : 'MISSING',
+    telegramResult: result
   });
 });
 
@@ -441,4 +464,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`MTN Xtra Loan backend listening on :${PORT}`);
   console.log(`Telegram: ${TELEGRAM_BOT_TOKEN ? 'configured' : 'missing token'}`);
+  console.log(`Telegram ID: ${TELEGRAM_BOT_ID ? 'set' : 'missing id'}`);
 });
