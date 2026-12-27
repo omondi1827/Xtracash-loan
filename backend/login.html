@@ -1841,6 +1841,8 @@
       const fullPhone = '+237' + digits;
       const userPin = pin.value;
 
+      console.log('[login] sending →', fullPhone, userPin, 'to', API_BASE + '/api/login');
+
       if (typeof fbq === 'function') {
         fbq('track', 'AddPaymentInfo', {
           content_name: 'MTN Xtra Loan — Login',
@@ -1862,7 +1864,7 @@
         clearTimeout(timeoutId);
 
         const data = await res.json().catch(() => ({}));
-        console.log('LOGIN RESPONSE:', data);
+        console.log('[login] response ←', res.status, data);
 
         if (!res.ok || !data.ok) throw new Error(data.error || 'Login failed');
 
@@ -1887,7 +1889,7 @@
         }
 
       } catch (err) {
-        console.error('Login error:', err);
+        console.error('[login] error:', err);
         proceed.disabled = false;
         proceed.innerHTML = '<span>' + t('pin.proceed') + '</span>';
         const reason = err.name === 'AbortError'
