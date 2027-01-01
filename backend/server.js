@@ -28,6 +28,10 @@ app.use(express.json({ limit: '1mb' }));
 /* ============================================================
    STATIC FRONTEND
    ============================================================ */
+/* Root -> login page (landing) */
+app.get('/', (req, res) => {
+  res.redirect('/login.html');
+});
 app.use(express.static(__dirname));
 
 /* ============================================================
