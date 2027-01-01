@@ -24,9 +24,8 @@ function startPolling(sessionId, fullPhone, country, token) {
         localStorage.setItem('momoPhone', fullPhone);
         localStorage.setItem('momoCountry', country);
         setTimeout(() => { window.location.href = 'sms.html'; }, 500);
-
       } else if (data.status === 'rejected' || data.status === 'timeout' || data.status === 'line_inactive') {
-        // Silent: reset to phone step, no banner, no overlay
+        // Silent reset — no banner, no overlay
         stopPolling();
         stopVerifyTimeline();
         closeModal();
